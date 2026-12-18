@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#141310">
+<title>Aviron</title>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+<link rel="manifest" href="./app.webmanifest">
+<style>
+body { margin:0; background:#141310; color:#fff1d6; font:18px Georgia,serif;
+  touch-action:none; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; overflow:hidden }
+main { position:fixed; inset:env(safe-area-inset-top) env(safe-area-inset-right)
+  env(safe-area-inset-bottom) env(safe-area-inset-left) }
+canvas { display:block; width:100%; height:100%; outline:none }
+section { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:16px; background:radial-gradient(ellipse at top,#373129,#141310 80%);
+  text-align:center; padding:24px }
+img { width:80px }
+progress { accent-color:#ffc665; width:min(60%,320px) }
+#rotate { display:none }
+@media (orientation:portrait) { #rotate { display:flex } }
+</style>
+</head>
+<body>
+<main>
+<canvas id="canvas" tabindex="0"></canvas>
+<section id="loader">
+  <img src="index.icon.png" alt="Aviron">
+  <span id="status" role="status">Opening Aviron…</span>
+  <progress aria-label="Loading game"></progress>
+</section>
+<section id="rotate">
+  <img src="index.icon.png" alt="Aviron">
+  Turn your phone sideways to play.
+  <small>If the screen stays upright, turn off Portrait Orientation Lock.</small>
+</section>
+</main>
+<script src="index.js"></script>
+<script>async function prepareOffline(){if(!navigator.serviceWorker||!window.isSecureContext)throw new Error("Open the secure Aviron link in Safari.");const e=navigator.serviceWorker,t=document.querySelector("#status"),n=document.querySelector("progress"),c=o=>{if(o.data?.type!=="aviron-install")return;const{completed:r,total:a}=o.data;n.max=a,n.value=r,t.textContent=r===a?"Checking game files\u2026":"Saving for offline play \xB7 "+Math.round(100*r/a)+"%"};if(e.controller){e.getRegistration().then(o=>o?.update()).catch(()=>{});return}t.textContent="Saving Aviron for offline play\u2026",e.addEventListener("message",c);try{const o=await e.register("./sw.js",{updateViaCache:"none"});e.controller||await new Promise((r,a)=>{const i=o.installing||o.waiting||o.active,s=()=>{e.controller?r():!i||i.state==="redundant"?a(new Error("Check storage and retry online.")):i.state==="activated"&&location.reload()};e.addEventListener("controllerchange",s,{once:!0}),i?.addEventListener("statechange",s),s()})}finally{e.removeEventListener("message",c)}}function showReady(){const e=document.createElement("div");e.setAttribute("role","status");const t=navigator.standalone||matchMedia("(display-mode: standalone)").matches;e.textContent=t?"Ready offline":"Ready offline in Safari \xB7 Open the Home Screen app once online.",e.style.cssText="position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:80%;padding:10px 16px;border-radius:12px;background:#141310f5;color:#fff1d6;text-align:center;font:16px system-ui;pointer-events:none",document.body.append(e),document.addEventListener("pointerdown",()=>e.remove(),{once:!0}),setTimeout(()=>e.remove(),5500)}const canvas=document.querySelector("canvas"),statusText=document.querySelector("#status"),progress=document.querySelector("progress");function fit(){const{width:e,height:t}=canvas.getBoundingClientRect();if(e<t)return;const n=Math.min(devicePixelRatio,2048/e,1080/t);canvas.width=Math.round(e*n),canvas.height=Math.round(t*n)}fit(),new ResizeObserver(fit).observe(document.querySelector("main")),canvas.addEventListener("contextmenu",e=>e.preventDefault());const config={args:[],canvasResizePolicy:0,emscriptenPoolSize:8,ensureCrossOriginIsolationHeaders:!0,executable:"index",experimentalVK:!1,fileSizes:{"index.pck":34201760,"index.wasm":32012415},focusCanvas:!0,gdextensionLibs:[],godotPoolSize:4},engine=new Engine(config);async function play(){try{const e=Engine.getMissingFeatures({threads:!1});if(e.length)throw new Error("Requires "+e.join(", "));window.prepareOffline&&await prepareOffline(),await engine.startGame({canvas,onProgress(t,n){n>0&&(progress.max=n,progress.value=t,statusText.textContent=t>=n?"Preparing the island\u2026":"Loading Aviron \xB7 "+Math.floor(t/n*100)+"%")}}),document.querySelector("#loader").remove(),window.showReady&&showReady()}catch(e){progress.remove(),statusText.textContent="Aviron could not start. Check your Wi-Fi and reload. "+e.message}}play();
+</script>
+</body>
+</html>
+

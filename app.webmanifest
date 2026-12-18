@@ -1,0 +1,15 @@
+{
+  "name": "Aviron",
+  "short_name": "Aviron",
+  "id": "./",
+  "scope": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#141310",
+  "theme_color": "#141310",
+  "icons": [
+    {"src":"index.icon.png", "sizes":"512x512", "type":"image/png"},
+    {"src":"index.apple-touch-icon.png", "sizes":"180x180", "type":"image/png"}
+  ]
+}
